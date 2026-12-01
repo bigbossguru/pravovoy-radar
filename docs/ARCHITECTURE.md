@@ -9,7 +9,7 @@ Source registry -> scheduler/fetchers -> raw document storage -> normalization -
 ## Компоненты
 - `registry`: чтение и валидация списка источников.
 - `fetchers`: HTTP/RSS/HTML/PDF сборщики с отдельным адаптером на источник.
-- `storage`: PostgreSQL и файловое/S3-совместимое хранилище оригиналов.
+- `storage`: SQLite 3 (файл `data/radar.db`, режим WAL) и файловое хранилище оригиналов.
 - `normalization`: извлечение текста и нормализация метаданных.
 - `deduplication`: URL canonicalization + content hash + similarity.
 - `analysis`: LLM через интерфейс провайдера; JSON schema output.
@@ -18,7 +18,7 @@ Source registry -> scheduler/fetchers -> raw document storage -> normalization -
 - `observability`: логи, метрики, heartbeat источников и оповещения об ошибках.
 
 ## Бюджетные решения
-- PostgreSQL + pgvector только если реально нужен semantic retrieval; на старте можно без него.
+- SQLite 3 вместо отдельного сервера БД: один процесс, ноль администрирования. Поиск — FTS5.
 - Redis/Celery не обязательны в самом первом прототипе: APScheduler/asyncio достаточно. Добавить очередь при росте.
 - Сначала локальное файловое хранилище; интерфейс хранения должен позволять перейти на S3.
 - LLM вызывать только для новых/изменённых документов после фильтрации и дедупликации.
